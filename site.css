@@ -1,0 +1,101 @@
+:root {
+  --ink: #1f2a29;
+  --bone: #c9cdc5;
+  --bone-hi: #f1efe6;
+  --select: #e7c3ae;
+  --pad-x: max(clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left, 0px));
+  --pad-top: max(clamp(1.5rem, 5vh, 3.5rem), env(safe-area-inset-top, 0px));
+  --pad-bottom: max(clamp(1.5rem, 5vh, 3.25rem), env(safe-area-inset-bottom, 0px));
+  --wm-size: 12vw;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  min-height: 100svh;
+  background: linear-gradient(#e4e9e7 0%, #eeece4 45%, #f4e9da 70%) fixed;
+  color: var(--ink);
+  font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+::selection { background: var(--select); color: var(--ink); }
+
+/* the mountains sit behind everything */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.scene canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+/* wordmark: "Corsica" over "Data", sized by site.js */
+.mark {
+  grid-row: 1;
+  margin: 0 0 0 -0.055em; /* optical alignment of the C with the corner text */
+  font-size: var(--wm-size);
+  font-weight: 100;
+  line-height: 0.84;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.mark span { display: block; }
+.ready .mark { opacity: 1; }
+
+/* corners, on the shadowed valley floor */
+.colophon {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: last baseline;
+  gap: 1rem;
+  color: var(--bone);
+}
+.colophon ::selection { background: #6a4032; color: var(--bone-hi); }
+.name {
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+}
+.contact {
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.contact:hover { color: var(--bone-hi); }
+.contact:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .colophon { grid-template-columns: 1fr; row-gap: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark { transition: none; }
+}

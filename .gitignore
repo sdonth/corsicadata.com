@@ -1,0 +1,5 @@
+_data/
+_tools/.venv/
+_prototypes/
+.DS_Store
+__pycache__/
