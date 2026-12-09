@@ -3,16 +3,12 @@
 Usage:
   python -I _tools/bake_views.py <tiles_dir> <out_dir> [<preview_dir>]
 
-The site ships data/panorama.js (Monte Incudine view). ridgelines.js and the other viewpoints
-are only used by the archived prototypes in _prototypes/ (not deployed).
-
-Outputs:
+Output (used by the site):
   data/ridgelines.js -> window.CD_RIDGES = {n, cols, zmax, rows:[[e0..e(cols-1)], ...]}
-        N-S elevation profiles (island rotated: north on the left), one per longitude slice,
-        listed west -> east. e = 0..255 (scaled to zmax), -1 = sea.
-  data/panorama.js   -> window.CD_PANO = {key, name, az0, az1, cols, h0, layers:[{d, a:[deg*100...]}]}
-        Ridge silhouettes seen from Monte Incudine, farthest layer first. Summit positions are
-        computed only for the preview images.
+        64 elevation profiles, one per line of longitude, listed west -> east; each runs
+        north -> south across the island. e = 0..255 (scaled to zmax), -1 = sea.
+
+With <preview_dir>, also renders the panoramas from the earlier Mountains design as PNGs.
 """
 import json
 import math
@@ -158,23 +154,21 @@ def preview_pano(p, path):
 
 def main(tiles_dir, out_dir, preview_dir=None):
     elev = keep_main_island(mosaic(Path(tiles_dir)))
-    gx0, gy0 = tile_xy(LAT_MAX, LON_MIN, Z)
-    origin = (int(gx0 * 256), int(gy0 * 256))
     out = Path(out_dir)
 
-    r = ridgelines(elev)
-    (out / "ridgelines.js").write_text("window.CD_RIDGES=" + json.dumps(r, separators=(",", ":")) + ";\n")
+    # The site draws 64 slices: every other one of 128, as tuned in the prototype.
+    r = ridgelines(elev, n=128, cols=280)
+    idx = [round(i * 127 / 63) for i in range(64)]
+    site = {**r, "n": len(idx), "rows": [r["rows"][i] for i in idx]}
+    (out / "ridgelines.js").write_text("window.CD_RIDGES=" + json.dumps(site, separators=(",", ":")) + ";\n")
     print("ridgelines.js", (out / "ridgelines.js").stat().st_size // 1024, "KB")
 
-    panos = {k: panorama(elev, origin, k) for k in VIEWS}
-    for k, p in panos.items():
-        print(k, "h0", p["h0"], "peaks:", [(pk["name"], pk["km"]) for pk in p["peaks"]])
-        if preview_dir:
-            preview_pano(p, Path(preview_dir) / f"pano_{k}.png")
-    # The site uses the view from Monte Incudine, without summit labels.
-    ship = {k: v for k, v in panos["incudine"].items() if k != "peaks"}
-    (out / "panorama.js").write_text("window.CD_PANO=" + json.dumps(ship, separators=(",", ":")) + ";\n")
-    print("panorama.js", (out / "panorama.js").stat().st_size // 1024, "KB")
+    # Panoramas (the earlier Mountains design) are only rendered as preview images now.
+    if preview_dir:
+        gx0, gy0 = tile_xy(LAT_MAX, LON_MIN, Z)
+        origin = (int(gx0 * 256), int(gy0 * 256))
+        for k in VIEWS:
+            preview_pano(panorama(elev, origin, k), Path(preview_dir) / f"pano_{k}.png")
 
 
 if __name__ == "__main__":

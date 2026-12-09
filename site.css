@@ -1,7 +1,7 @@
 :root {
-  --ink: #1f2a29;
-  --bone: #c9cdc5;
-  --bone-hi: #f1efe6;
+  --bg: #efeae0;
+  --ink: #1d1d1a;
+  --ink-2: #55544d;
   --select: #e7c3ae;
   --pad-x: max(clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left, 0px));
   --pad-top: max(clamp(1.5rem, 5vh, 3.5rem), env(safe-area-inset-top, 0px));
@@ -16,7 +16,7 @@ html, body { margin: 0; }
 
 body {
   min-height: 100svh;
-  background: linear-gradient(#e4e9e7 0%, #eeece4 45%, #f4e9da 70%) fixed;
+  background: var(--bg);
   color: var(--ink);
   font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
   font-weight: 300;
@@ -47,13 +47,13 @@ body {
   min-height: 100svh;
   padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
 }
 
 /* wordmark: "Corsica" over "Data", sized by site.js */
 .mark {
   grid-row: 1;
-  margin: 0 0 0 -0.055em; /* optical alignment of the C with the corner text */
+  margin: 0 0 0 -0.055em; /* optical alignment of the C with the left margin */
   font-size: var(--wm-size);
   font-weight: 100;
   line-height: 0.84;
@@ -65,27 +65,41 @@ body {
 .mark span { display: block; }
 .ready .mark { opacity: 1; }
 
-/* bottom-right corner, on the shadowed valley floor */
-.colophon {
-  grid-row: 3;
-  display: flex;
-  justify-content: flex-end;
-  color: var(--bone);
+/* what we do + email: under the wordmark on phones; at the right edge, level with "Data",
+   on wider screens (placed by site.js) */
+.intro {
+  grid-row: 2;
+  align-self: start;
+  justify-self: start;
+  width: max-content;
+  max-width: 100%;
+  margin-top: clamp(1.1rem, 3.2vh, 2.2rem);
+  opacity: 0;
+  transition: opacity 1.2s ease 0.2s;
 }
-.colophon ::selection { background: #6a4032; color: var(--bone-hi); }
+.ready .intro { opacity: 1; }
+.intro.beside { position: absolute; margin: 0; grid-row: auto; grid-column: auto; text-align: right; }
+.what {
+  margin: 0;
+  font-size: clamp(1.05rem, 0.85rem + 0.75vw, 1.55rem);
+  font-weight: 300;
+  letter-spacing: 0.005em;
+}
 .contact {
-  font-size: 0.8125rem;
+  display: inline-block;
+  margin-top: 0.55rem;
+  font-size: clamp(0.95rem, 0.8rem + 0.4vw, 1.2rem);
   letter-spacing: 0.03em;
-  color: inherit;
+  color: var(--ink-2);
   text-decoration: none;
   transition: color 0.3s;
 }
-.contact:hover { color: var(--bone-hi); }
+.contact:hover { color: var(--ink); }
 .contact:focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mark { transition: none; }
+  .mark, .intro { transition: none; }
 }
